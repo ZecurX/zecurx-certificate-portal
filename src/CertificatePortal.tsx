@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import CertificateCanvas, { downloadCertificatePdf, downloadCertificatePng, hasCertificateTemplate } from "./CertificateCanvas";
 
 type PortalView = "landing" | "access" | "dashboard" | "verify";
 type CertificateStatus = "valid" | "revoked" | "expired" | "not_completed";
@@ -239,6 +240,7 @@ export default function CertificatePortal({ certificateId = null, initialView = 
   const [linkedInCertificate, setLinkedInCertificate] = useState<Certificate | null>(null);
   const [copyNotice, setCopyNotice] = useState("");
   const [copyError, setCopyError] = useState("");
+  const walletCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     if (!challengeExpiresAt) {
@@ -427,6 +429,18 @@ export default function CertificatePortal({ certificateId = null, initialView = 
     }
   };
 
+  const downloadRenderedCertificate = async (format: "png" | "pdf", id: string) => {
+    const canvas = walletCanvasRef.current;
+    if (!canvas) return;
+    try {
+      if (format === "png") await downloadCertificatePng(canvas, id);
+      else await downloadCertificatePdf(canvas, id);
+      setCopyError("");
+    } catch (error) {
+      setCopyError(error instanceof Error ? error.message : "The certificate could not be downloaded.");
+    }
+  };
+
   const selectedCertificate = certificates.find((item) => item.certificateId === selectedCertificateId) ?? null;
   const publicShareLinks = publicCertificate ? certificateShareLinks(publicCertificate) : null;
 
@@ -478,7 +492,7 @@ export default function CertificatePortal({ certificateId = null, initialView = 
                   </dl>
                   <div className="wallet-skills"><b>Skills Acquired</b><div>{item.skills.length ? item.skills.map((skill) => <span key={skill}>{skill}</span>) : <small>No stored skills snapshot.</small>}</div></div>
                   <div className="wallet-card-actions">
-                    {item.status === "valid" && item.hasOriginalCertificate && <button className="portal-button portal-button-primary" type="button" onClick={() => setSelectedCertificateId(item.certificateId)}>View Certificate</button>}
+                    {item.status === "valid" && (item.hasOriginalCertificate || hasCertificateTemplate(item.courseCode)) && <button className="portal-button portal-button-primary" type="button" onClick={() => setSelectedCertificateId(item.certificateId)}>View Certificate</button>}
                     {item.status === "valid" && item.hasOriginalCertificate && <button className="portal-button portal-button-secondary" type="button" onClick={() => void downloadCertificate(item.certificateId)}>Download Certificate</button>}
                     {item.status === "valid" && <button className="text-action" type="button" onClick={() => setLinkedInCertificate(item)}>Add to LinkedIn Profile</button>}
                     <details className="wallet-share">
@@ -515,13 +529,24 @@ export default function CertificatePortal({ certificateId = null, initialView = 
                 <div><dt>Certificate ID</dt><dd>{selectedCertificate.certificateId}</dd></div>
               </dl>
               <div className="credential-actions">
-                {selectedCertificate.status === "valid" && selectedCertificate.hasOriginalCertificate && <button className="portal-button portal-button-primary" type="button" onClick={() => void downloadCertificate(selectedCertificate.certificateId)}><PortalIcon name="download" /> Download Certificate</button>}
+                {selectedCertificate.status === "valid" && hasCertificateTemplate(selectedCertificate.courseCode) && <button className="portal-button portal-button-primary" type="button" onClick={() => void downloadRenderedCertificate("png", selectedCertificate.certificateId)}><PortalIcon name="download" /> Download PNG</button>}
+                {selectedCertificate.status === "valid" && hasCertificateTemplate(selectedCertificate.courseCode) && <button className="portal-button portal-button-primary" type="button" onClick={() => void downloadRenderedCertificate("pdf", selectedCertificate.certificateId)}><PortalIcon name="download" /> Download PDF</button>}
+                {selectedCertificate.status === "valid" && selectedCertificate.hasOriginalCertificate && <button className={`portal-button ${hasCertificateTemplate(selectedCertificate.courseCode) ? "portal-button-secondary" : "portal-button-primary"}`} type="button" onClick={() => void downloadCertificate(selectedCertificate.certificateId)}><PortalIcon name="download" /> {hasCertificateTemplate(selectedCertificate.courseCode) ? "Download original file" : "Download Certificate"}</button>}
                 {selectedCertificate.status === "valid" && <button className="portal-button portal-button-linkedin" type="button" onClick={() => setLinkedInCertificate(selectedCertificate)}><PortalIcon name="linkedin" /> Add to LinkedIn profile</button>}
               </div>
             </div>
             <div className="certificate-preview-wrap">
-              <div className="preview-toolbar"><span>Original issued certificate</span><a href={selectedCertificate.verificationUrl} target="_blank" rel="noreferrer">Open verification page <PortalIcon name="arrow" /></a></div>
-              {selectedCertificate.hasOriginalCertificate && <OriginalCertificatePreview certificateId={selectedCertificate.certificateId} accessToken={accessToken} />}
+              {selectedCertificate.status === "valid" && hasCertificateTemplate(selectedCertificate.courseCode) ? (
+                <>
+                  <div className="preview-toolbar"><span>Your certificate</span><a href={selectedCertificate.verificationUrl} target="_blank" rel="noreferrer">Open verification page <PortalIcon name="arrow" /></a></div>
+                  <CertificateCanvas canvasRef={walletCanvasRef} data={{ courseCode: selectedCertificate.courseCode, name: selectedCertificate.name, certificateId: selectedCertificate.certificateId, issuedAt: selectedCertificate.issuedAt }} />
+                </>
+              ) : (
+                <>
+                  <div className="preview-toolbar"><span>Original issued certificate</span><a href={selectedCertificate.verificationUrl} target="_blank" rel="noreferrer">Open verification page <PortalIcon name="arrow" /></a></div>
+                  {selectedCertificate.hasOriginalCertificate && <OriginalCertificatePreview certificateId={selectedCertificate.certificateId} accessToken={accessToken} />}
+                </>
+              )}
               <div className="verification-url"><PortalIcon name="shield" /><span><small>Public verification URL</small><b>{selectedCertificate.verificationUrl}</b></span><QrMark value={selectedCertificate.verificationUrl} /></div>
             </div>
           </section>
@@ -641,6 +666,11 @@ export default function CertificatePortal({ certificateId = null, initialView = 
           {(verification === "valid" || verification === "revoked" || verification === "expired" || verification === "not_completed") && publicCertificate && publicShareLinks && (
             <div className={`verify-result result-${verification}`}>
               <div className="result-banner"><span><PortalIcon name={verification === "valid" ? "check" : "x"} /></span><div><small>Verification status</small><h2>{publicCertificate.testingOnly ? "TEST CERTIFICATE — NOT VALID FOR OFFICIAL USE" : verification === "valid" ? "Certificate Verified" : verification === "revoked" ? "Certificate Revoked" : verification === "not_completed" ? "Course Not Completed" : "Certificate Expired"}</h2><p>{publicCertificate.testingOnly ? "This seeded development record is for testing only and is not an official credential." : verification === "valid" ? "This credential is authentic and in good standing." : verification === "revoked" ? "This credential has been marked as revoked by its issuer." : verification === "not_completed" ? "The course completion record does not confirm successful completion." : "This credential has passed its expiration date."}</p></div><b>{publicCertificate.testingOnly ? "Test only" : verification === "valid" ? "Verified" : verification === "revoked" ? "Revoked" : verification === "not_completed" ? "Incomplete" : "Expired"}</b></div>
+              {verification === "valid" && hasCertificateTemplate(publicCertificate.courseCode) && (
+                <div className="certificate-preview-wrap">
+                  <CertificateCanvas data={{ courseCode: publicCertificate.courseCode, name: publicCertificate.name, certificateId: publicCertificate.certificateId, issuedAt: publicCertificate.issuedAt }} />
+                </div>
+              )}
               <div className="result-content">
                 <div>
                   <span className="result-label">Certificate holder</span><h3>{publicCertificate.name}</h3><p>{publicCertificate.courseTitle} ({publicCertificate.courseCode})</p>
@@ -670,7 +700,7 @@ export default function CertificatePortal({ certificateId = null, initialView = 
                 <button className="portal-button portal-button-secondary" type="button" onClick={() => void copyValue(publicCertificate.certificateId, "Certificate ID")}>Copy Certificate ID</button>
               </div>
               {(copyNotice || copyError) && <p className={copyError ? "form-error" : "wallet-copy-notice"} role={copyError ? "alert" : "status"}>{copyError || copyNotice}</p>}
-              {publicCertificate.hasPublicOriginalCertificate && (
+              {publicCertificate.hasPublicOriginalCertificate && !(verification === "valid" && hasCertificateTemplate(publicCertificate.courseCode)) && (
                 <div className="certificate-preview-wrap">
                   <div className="preview-toolbar"><span>Original issued certificate</span></div>
                   <OriginalCertificatePreview certificateId={publicCertificate.certificateId} publicAccess />

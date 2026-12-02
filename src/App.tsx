@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { courseOverviews } from "./courseOverviews";
 import { courseSkills } from "./courseSkills";
 import AdminCertificatePortal from "./AdminCertificatePortal";
 import CertificatePortal from "./CertificatePortal";
+
+// Development-only template layout page; the condition is replaced at build time so it is left out of production bundles.
+const CertificatePreviewDev = import.meta.env.DEV ? lazy(() => import("./CertificatePreviewDev")) : null;
 
 type IconName =
   | "arrow"
@@ -684,7 +687,7 @@ const POLICY_VERSION = "2026-11-14";
 const parseINR = (value?: string) => (value ? Number(value.replace(/[^\d]/g, "")) : 0);
 const formatINR = (value: number) => `₹${value.toLocaleString("en-IN")}`;
 
-type Route = { view: "home" | "course" | "checkout" | "refund" | "portal" | "certificate-admin"; code: string | null; certificateId?: string | null; portalView?: "verify" | "access" };
+type Route = { view: "home" | "course" | "checkout" | "refund" | "portal" | "certificate-admin" | "certificate-preview"; code: string | null; certificateId?: string | null; portalView?: "verify" | "access" };
 
 // The payment form now lives at the bottom of each course page. #/checkout/<code> still works and opens that section.
 
@@ -692,6 +695,8 @@ function parseRoute(): Route {
   const hash = window.location.hash;
   if (hash === "#/refund-policy") return { view: "refund", code: null };
   if (hash === "#/admin/certificates") return { view: "certificate-admin", code: null };
+  const preview = import.meta.env.DEV ? hash.match(/^#\/dev\/certificate-preview(?:\/([A-Za-z0-9]+))?\/?$/) : null;
+  if (preview) return { view: "certificate-preview", code: preview[1] ?? null };
   if (hash === "#/my-certificates") return { view: "portal", code: null, portalView: "access" };
   const verification = hash.match(/^#\/verify(?:\/([^/?#]+))?\/?$/);
   if (verification) return { view: "portal", code: null, certificateId: verification[1] ?? null, portalView: "verify" };
@@ -1544,7 +1549,9 @@ export default function App() {
         </nav>
       </header>
 
-      {route.view === "portal" ? (
+      {route.view === "certificate-preview" && CertificatePreviewDev ? (
+        <Suspense fallback={null}><CertificatePreviewDev course={route.code} /></Suspense>
+      ) : route.view === "portal" ? (
         <CertificatePortal certificateId={route.certificateId ?? null} initialView={route.portalView} />
       ) : route.view === "certificate-admin" ? (
         <AdminCertificatePortal />
