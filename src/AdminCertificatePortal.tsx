@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { courseSkills } from "./courseSkills";
-import { courseTitles } from "../api/_prices";
+import { courseTitles } from "../server/api/_prices";
 
 type CertificateHistoryEntry = {
   action: "issued" | "revoked";

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { courseSkills } from "../src/courseSkills";
+import { courseSkills } from "../../src/courseSkills";
 import { certificateVerificationUrl, publicSiteOrigin } from "./_certificate";
 import { courseCodes } from "./_prices";
 import { redis, redisConfigured } from "./_redis";
