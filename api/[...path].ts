@@ -1,19 +1,20 @@
+
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-import academyCourses from "../server/api/academy-courses";
-import adminCertificates from "../server/api/admin-certificates";
-import adminEnrollments from "../server/api/admin-enrollments";
-import adminIssueCertificate from "../server/api/admin-issue-certificate";
-import adminRevokeCertificate from "../server/api/admin-revoke-certificate";
-import certificateAccess from "../server/api/certificate-access";
-import certificateFile from "../server/api/certificate-file";
-import createOrder from "../server/api/create-order";
-import razorpayWebhook from "../server/api/razorpay-webhook";
-import reviewModerate from "../server/api/review-moderate";
-import reviews from "../server/api/reviews";
-import validateCoupon from "../server/api/validate-coupon";
-import verifyCertificate from "../server/api/verify-certificate";
-import verifyPayment from "../server/api/verify-payment";
+import academyCourses from "../server/api/academy-courses.js";
+import adminCertificates from "../server/api/admin-certificates.js";
+import adminEnrollments from "../server/api/admin-enrollments.js";
+import adminIssueCertificate from "../server/api/admin-issue-certificate.js";
+import adminRevokeCertificate from "../server/api/admin-revoke-certificate.js";
+import certificateAccess from "../server/api/certificate-access.js";
+import certificateFile from "../server/api/certificate-file.js";
+import createOrder from "../server/api/create-order.js";
+import razorpayWebhook from "../server/api/razorpay-webhook.js";
+import reviewModerate from "../server/api/review-moderate.js";
+import reviews from "../server/api/reviews.js";
+import validateCoupon from "../server/api/validate-coupon.js";
+import verifyCertificate from "../server/api/verify-certificate.js";
+import verifyPayment from "../server/api/verify-payment.js";
 
 type ApiRequest = IncomingMessage & {
   query: Record<string, string | string[] | undefined>;
@@ -43,8 +44,6 @@ const routes: Record<string, (req: never, res: never) => Promise<unknown> | unkn
   "verify-payment": verifyPayment as never,
 };
 
-// The raw body is required for Razorpay webhook signature verification.
-// All other endpoints receive the JSON body normally supplied by Vercel's parser.
 export const config = { api: { bodyParser: false } };
 
 async function parseJsonBody(req: ApiRequest): Promise<void> {
