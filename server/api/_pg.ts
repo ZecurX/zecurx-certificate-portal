@@ -1,7 +1,10 @@
 // PostgreSQL storage for the new site. Speaks the same tiny "redis-style" commands the rest of the API already uses
 // (GET, SET [NX] [EX], DEL, LPUSH, LRANGE, INCR, EXPIRE), so no other file had to change.
 // Everything lives in its OWN schema ("zecurx") so it never touches the official website's tables.
-type PgPool = { query: (text: string, values?: unknown[]) => Promise<{ rows: any[]; rowCount: number | null }> };
+type PgPool = {
+  query: (text: string, values?: unknown[]) => Promise<{ rows: any[]; rowCount: number | null }>;
+  on: (event: "error", listener: (error: Error) => void) => void;
+};
 
 let poolPromise: Promise<PgPool> | null = null;
 let ready: Promise<void> | null = null;
@@ -21,7 +24,12 @@ function getPool(): Promise<PgPool> {
           : process.env.DATABASE_CA
             ? { ca: process.env.DATABASE_CA.replace(/\\n/g, "\n"), rejectUnauthorized: true }
             : { rejectUnauthorized: false }; // encrypted, but the server certificate is not verified
-      return new pg.Pool({ connectionString: url.toString(), ssl, max: 1, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 8_000 }) as unknown as PgPool;
+      // A few connections per serverless instance, so one slow request does not block the rest, while staying far below
+      // the server's connection limit. The timeout also covers waiting for a free connection.
+      const pool = new pg.Pool({ connectionString: url.toString(), ssl, max: 3, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 15_000 }) as unknown as PgPool;
+      // Without a listener, an idle connection dropped by the server or network would crash the function.
+      pool.on("error", (error) => console.error("Idle PostgreSQL connection failed:", error.message));
+      return pool;
     })();
   }
   return poolPromise;
@@ -44,16 +52,45 @@ async function init(): Promise<PgPool> {
   return pool;
 }
 
+type Waiter = { resolve: (value: string | null) => void; reject: (error: unknown) => void };
+let pendingGets: Map<string, Waiter[]> | null = null;
+
+// Pages such as the admin list and the student wallet read many records at the same moment. Running those one query at a
+// time costs one network round trip each and times out, so GETs issued together are answered by a single query.
+function batchedGet(pool: PgPool, key: string): Promise<string | null> {
+  return new Promise((resolve, reject) => {
+    if (!pendingGets) {
+      const batch = new Map<string, Waiter[]>();
+      pendingGets = batch;
+      setImmediate(() => {
+        pendingGets = null;
+        void runGets(pool, batch);
+      });
+    }
+    const waiters = pendingGets.get(key) ?? [];
+    waiters.push({ resolve, reject });
+    pendingGets.set(key, waiters);
+  });
+}
+
+async function runGets(pool: PgPool, batch: Map<string, Waiter[]>): Promise<void> {
+  try {
+    const r = await pool.query("SELECT key, value FROM zecurx.kv WHERE key = ANY($1::text[]) AND (expires_at IS NULL OR expires_at > now())", [[...batch.keys()]]);
+    const values = new Map<string, string>(r.rows.map((row) => [row.key, row.value]));
+    for (const [key, waiters] of batch) for (const waiter of waiters) waiter.resolve(values.get(key) ?? null);
+  } catch (error) {
+    for (const waiters of batch.values()) for (const waiter of waiters) waiter.reject(error);
+  }
+}
+
 export async function pgCommand(command: (string | number)[]): Promise<any> {
   const pool = await init();
   const [name, key, ...rest] = command;
   const k = String(key);
 
   switch (String(name).toUpperCase()) {
-    case "GET": {
-      const r = await pool.query("SELECT value FROM zecurx.kv WHERE key = $1 AND (expires_at IS NULL OR expires_at > now())", [k]);
-      return r.rows[0]?.value ?? null;
-    }
+    case "GET":
+      return batchedGet(pool, k);
     case "SET": {
       const value = String(rest[0]);
       const flags = rest.slice(1).map((x) => String(x).toUpperCase());
