@@ -1,4 +1,4 @@
-import { applyCoupon } from "./_coupons";
+import { applyCoupon } from "./_coupons.js";
 
 type Req = { method?: string; body?: any };
 type Res = { status: (code: number) => Res; json: (body: unknown) => void; setHeader: (k: string, v: string) => void };

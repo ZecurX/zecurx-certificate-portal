@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { resendConfigured, sendResendEmail } from "./_resend";
+import { resendConfigured, sendResendEmail } from "./_resend.js";
 
 // Signed links let the site owner approve or reject a review straight from the notification email.
 // The signature uses ADMIN_API_KEY, so nobody can approve a review without the email link.

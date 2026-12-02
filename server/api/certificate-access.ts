@@ -1,8 +1,8 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { certificateAvailable, certificateCourseCompleted, findCertificate, publicSiteOrigin, toPublicCertificate, type CertificateRecord } from "./_certificate";
-import { clientIp, type Req, type Res } from "./_http";
-import { resendConfigured, sendResendEmail } from "./_resend";
-import { redis, redisConfigured } from "./_redis";
+import { certificateAvailable, certificateCourseCompleted, findCertificate, publicSiteOrigin, toPublicCertificate, type CertificateRecord } from "./_certificate.js";
+import { clientIp, type Req, type Res } from "./_http.js";
+import { resendConfigured, sendResendEmail } from "./_resend.js";
+import { redis, redisConfigured } from "./_redis.js";
 
 type AccessChallenge = { certificateId: string; name: string; email: string; codeHash: string };
 const certificateIdPattern = /^[A-Z0-9][A-Z0-9-]{0,99}$/;

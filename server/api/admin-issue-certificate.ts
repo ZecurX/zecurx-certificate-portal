@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
-import { courseSkills } from "../../src/courseSkills";
-import { certificateVerificationUrl, publicSiteOrigin } from "./_certificate";
-import { courseCodes } from "./_prices";
-import { redis, redisConfigured } from "./_redis";
-import { isAdmin, type Req, type Res } from "./_http";
+import { courseSkills } from "../../src/courseSkills.js";
+import { certificateVerificationUrl, publicSiteOrigin } from "./_certificate.js";
+import { courseCodes } from "./_prices.js";
+import { redis, redisConfigured } from "./_redis.js";
+import { isAdmin, type Req, type Res } from "./_http.js";
 
 // ADMIN ONLY. Call this when a learner has finished the course and you issue their certificate.
 // Only people who get a certificate ID here can post a review.

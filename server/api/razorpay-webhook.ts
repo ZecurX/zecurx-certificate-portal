@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { recordEnrollment } from "./_enroll";
+import { recordEnrollment } from "./_enroll.js";
 
 // Razorpay signs the exact raw body, so the automatic JSON body parser must be off.
 export const config = { api: { bodyParser: false } };

@@ -1,5 +1,5 @@
-import { redis, redisConfigured } from "./_redis";
-import { isAdmin, type Req, type Res } from "./_http";
+import { redis, redisConfigured } from "./_redis.js";
+import { isAdmin, type Req, type Res } from "./_http.js";
 
 // ADMIN ONLY. Lists the latest paid enrollments so you can issue certificates.
 export default async function handler(req: Req, res: Res) {

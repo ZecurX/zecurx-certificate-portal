@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { recordEnrollment } from "./_enroll";
+import { recordEnrollment } from "./_enroll.js";
 
 type Req = { method?: string; body?: any };
 type Res = { status: (code: number) => Res; json: (body: unknown) => void; setHeader: (k: string, v: string) => void };

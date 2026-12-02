@@ -1,4 +1,4 @@
-import { redis, redisConfigured } from "./_redis";
+import { redis, redisConfigured } from "./_redis.js";
 
 // Single place to record a successful payment. Called by BOTH /api/verify-payment (browser flow)
 // and /api/razorpay-webhook (Razorpay server-to-server), so one payment can arrive twice.

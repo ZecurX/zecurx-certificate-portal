@@ -1,6 +1,6 @@
-import { findCertificate, publicSiteOrigin, toPublicCertificate } from "./_certificate";
-import { isAdmin, type Req, type Res } from "./_http";
-import { redis, redisConfigured } from "./_redis";
+import { findCertificate, publicSiteOrigin, toPublicCertificate } from "./_certificate.js";
+import { isAdmin, type Req, type Res } from "./_http.js";
+import { redis, redisConfigured } from "./_redis.js";
 
 const PAGE_SIZE = 100;
 

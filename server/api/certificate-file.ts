@@ -1,6 +1,6 @@
-import { certificateAvailable, certificateCourseCompleted, findCertificate } from "./_certificate";
-import { redis } from "./_redis";
-import type { Req, Res } from "./_http";
+import { certificateAvailable, certificateCourseCompleted, findCertificate } from "./_certificate.js";
+import { redis } from "./_redis.js";
+import type { Req, Res } from "./_http.js";
 
 type FileResponse = Res & { end: (body: Buffer) => void };
 const certificateIdPattern = /^[A-Z0-9][A-Z0-9-]{0,99}$/;

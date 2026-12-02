@@ -1,5 +1,5 @@
-import { redis, redisConfigured } from "./_redis";
-import { escapeHtml, verifyModeration } from "./_reviewMail";
+import { redis, redisConfigured } from "./_redis.js";
+import { escapeHtml, verifyModeration } from "./_reviewMail.js";
 
 type Req = { method?: string; query?: Record<string, string | string[] | undefined>; body?: any };
 type Res = { status: (code: number) => Res; send: (body: string) => void; setHeader: (k: string, v: string) => void };

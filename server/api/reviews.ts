@@ -1,8 +1,8 @@
-import { courseCodes, coursePricesInr } from "./_prices";
-import { redis, redisConfigured } from "./_redis";
-import { clientIp, type Req, type Res } from "./_http";
+import { courseCodes, coursePricesInr } from "./_prices.js";
+import { redis, redisConfigured } from "./_redis.js";
+import { clientIp, type Req, type Res } from "./_http.js";
 import { randomBytes } from "node:crypto";
-import { mailConfigured, sendReviewEmail } from "./_reviewMail";
+import { mailConfigured, sendReviewEmail } from "./_reviewMail.js";
 
 // Only the newest approved reviews are shown on the site.
 const MAX_VISIBLE = 10;

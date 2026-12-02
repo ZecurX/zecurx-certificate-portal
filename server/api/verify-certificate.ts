@@ -1,6 +1,6 @@
-import { certificateAvailable, findCertificate, publicSiteOrigin, toPublicCertificate } from "./_certificate";
-import { redisConfigured } from "./_redis";
-import type { Req, Res } from "./_http";
+import { certificateAvailable, findCertificate, publicSiteOrigin, toPublicCertificate } from "./_certificate.js";
+import { redisConfigured } from "./_redis.js";
+import type { Req, Res } from "./_http.js";
 
 const certificateIdPattern = /^[A-Z0-9][A-Z0-9-]{0,99}$/;
 

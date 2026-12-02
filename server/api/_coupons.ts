@@ -1,4 +1,4 @@
-import { coursePricesInr } from "./_prices";
+import { coursePricesInr } from "./_prices.js";
 
 // Coupons live in the COUPONS environment variable (JSON), so codes can change without a redeploy of code.
 // Example:

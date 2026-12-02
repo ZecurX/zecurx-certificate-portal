@@ -1,6 +1,6 @@
 // Storage for the whole API. If DATABASE_URL is set, data is stored in PostgreSQL (see _pg.ts).
 // Otherwise it falls back to the Upstash Redis REST client (works with Vercel's Upstash/KV integration). No SDK needed.
-import { pgCommand, pgConfigured } from "./_pg";
+import { pgCommand, pgConfigured } from "./_pg.js";
 
 const base = () => process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
 const token = () => process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;

@@ -1,5 +1,5 @@
-import { courseTitles } from "./_prices";
-import { redis } from "./_redis";
+import { courseTitles } from "./_prices.js";
+import { redis } from "./_redis.js";
 
 export type CertificateStatus = "valid" | "revoked" | "expired" | "not_completed";
 export type OriginalCertificateFile = {

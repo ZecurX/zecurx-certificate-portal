@@ -1,4 +1,4 @@
-import type { Req, Res } from "./_http";
+import type { Req, Res } from "./_http.js";
 
 type AcademyCourse = {
   id?: string;
