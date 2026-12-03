@@ -629,7 +629,7 @@ function ReviewForm({ courseCode }: { courseCode: string }) {
         <Icon name="shield" /> Only learners who completed this course and received their ZecurX certificate can post a review. Enter the certificate ID and the email it was issued to.
       </p>
       <div className="review-form-row">
-        <input type="text" placeholder="Certificate ID (e.g. ZX-CPEH-2026-…)" value={certificateId} maxLength={40} onChange={(e) => setCertificateId(e.target.value)} aria-label="Certificate ID" autoComplete="off" />
+        <input type="text" placeholder="Certificate ID (e.g. ZX-CPEH-2026-…)" value={certificateId} maxLength={100} onChange={(e) => setCertificateId(e.target.value)} aria-label="Certificate ID" autoComplete="off" />
         <input type="email" placeholder="Email on your certificate" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email on your certificate" autoComplete="email" />
       </div>
       <div className="star-picker" role="radiogroup" aria-label="Your rating">
