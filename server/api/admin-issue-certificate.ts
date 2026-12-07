@@ -1,6 +1,5 @@
-import { randomBytes } from "node:crypto";
 import { courseSkills } from "../../src/courseSkills.js";
-import { certificateVerificationUrl, publicSiteOrigin } from "./_certificate.js";
+import { certificateVerificationUrl, newCertificateId, publicSiteOrigin } from "./_certificate.js";
 import { courseCodes } from "./_prices.js";
 import { redis, redisConfigured } from "./_redis.js";
 import { isAdmin, type Req, type Res } from "./_http.js";
@@ -83,8 +82,8 @@ export default async function handler(req: Req, res: Res) {
 
   let certificateId = "";
   let record: Record<string, unknown> | null = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    certificateId = `ZX-${courseCode.replace(/^zx/, "")}-${new Date().getFullYear()}-${randomBytes(16).toString("hex").toUpperCase()}`;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    certificateId = newCertificateId(courseCode);
     const verificationUrl = certificateVerificationUrl(origin, certificateId);
     record = {
       certificateId,
