@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { courseTitles } from "./_prices.js";
 import { redis } from "./_redis.js";
 
@@ -81,6 +82,16 @@ export function publicSiteOrigin(req: CertificateRequest): string {
   const url = new URL(`${protocol}://${host}`);
   if (url.username || url.password) throw new Error("Invalid public host");
   return url.origin;
+}
+
+// No O, 0, I, 1 or L, so an ID can be read aloud or retyped from a printed certificate without mistakes.
+const ID_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const ID_RANDOM_LENGTH = 7;
+
+// Not unique on its own: the caller must store it with SET NX and try again on a collision.
+export function newCertificateId(courseCode: string, year = new Date().getFullYear()): string {
+  const unique = Array.from({ length: ID_RANDOM_LENGTH }, () => ID_ALPHABET[randomInt(ID_ALPHABET.length)]).join("");
+  return `ZX-${courseCode.replace(/^zx/, "")}-${year}-${unique}`;
 }
 
 export function certificateVerificationUrl(origin: string, certificateId: string): string {

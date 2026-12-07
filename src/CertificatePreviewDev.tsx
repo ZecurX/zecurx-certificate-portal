@@ -11,7 +11,7 @@ const cases = [
 ];
 
 function fakeId(code: string): string {
-  return `ZX-${code.replace(/^zx/i, "").toUpperCase()}-2026-${"0123456789ABCDEF".repeat(2)}`;
+  return `ZX-${code.replace(/^zx/i, "").toUpperCase()}-2026-K7M4P2X`;
 }
 
 function PreviewCase({ code, label, name }: { code: string; label: string; name: string }) {

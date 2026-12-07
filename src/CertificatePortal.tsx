@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import CertificateCanvas, { downloadCertificatePdf, downloadCertificatePng, hasCertificateTemplate } from "./CertificateCanvas";
+import CertificateCanvas, { downloadCertificatePdf, hasCertificateTemplate } from "./CertificateCanvas";
 
 type PortalView = "landing" | "access" | "dashboard" | "verify";
 type CertificateStatus = "valid" | "revoked" | "expired" | "not_completed";
@@ -429,12 +429,11 @@ export default function CertificatePortal({ certificateId = null, initialView = 
     }
   };
 
-  const downloadRenderedCertificate = async (format: "png" | "pdf", id: string) => {
+  const downloadRenderedCertificate = async (id: string) => {
     const canvas = walletCanvasRef.current;
     if (!canvas) return;
     try {
-      if (format === "png") await downloadCertificatePng(canvas, id);
-      else await downloadCertificatePdf(canvas, id);
+      await downloadCertificatePdf(canvas, id);
       setCopyError("");
     } catch (error) {
       setCopyError(error instanceof Error ? error.message : "The certificate could not be downloaded.");
@@ -529,8 +528,7 @@ export default function CertificatePortal({ certificateId = null, initialView = 
                 <div><dt>Certificate ID</dt><dd>{selectedCertificate.certificateId}</dd></div>
               </dl>
               <div className="credential-actions">
-                {selectedCertificate.status === "valid" && hasCertificateTemplate(selectedCertificate.courseCode) && <button className="portal-button portal-button-primary" type="button" onClick={() => void downloadRenderedCertificate("png", selectedCertificate.certificateId)}><PortalIcon name="download" /> Download PNG</button>}
-                {selectedCertificate.status === "valid" && hasCertificateTemplate(selectedCertificate.courseCode) && <button className="portal-button portal-button-primary" type="button" onClick={() => void downloadRenderedCertificate("pdf", selectedCertificate.certificateId)}><PortalIcon name="download" /> Download PDF</button>}
+                {selectedCertificate.status === "valid" && hasCertificateTemplate(selectedCertificate.courseCode) && <button className="portal-button portal-button-primary" type="button" onClick={() => void downloadRenderedCertificate(selectedCertificate.certificateId)}><PortalIcon name="download" /> Download PDF</button>}
                 {selectedCertificate.status === "valid" && selectedCertificate.hasOriginalCertificate && <button className={`portal-button ${hasCertificateTemplate(selectedCertificate.courseCode) ? "portal-button-secondary" : "portal-button-primary"}`} type="button" onClick={() => void downloadCertificate(selectedCertificate.certificateId)}><PortalIcon name="download" /> {hasCertificateTemplate(selectedCertificate.courseCode) ? "Download original file" : "Download Certificate"}</button>}
                 {selectedCertificate.status === "valid" && <button className="portal-button portal-button-linkedin" type="button" onClick={() => setLinkedInCertificate(selectedCertificate)}><PortalIcon name="linkedin" /> Add to LinkedIn profile</button>}
               </div>
