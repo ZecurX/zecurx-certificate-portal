@@ -109,7 +109,7 @@ export async function verifyOnEthereum(record: CertificateRecord) {
   await assertSepolia(provider);
   const contract = new Contract(config.contractAddress, ABI, provider);
   const hashes = certificateHashes(record);
-  const chainRecord = await contract.getCertificate(hashes.certificateIdHash);
+  const chainRecord: any = await contract.getCertificate(hashes.certificateIdHash);
   const exists = Boolean(chainRecord.exists ?? chainRecord[3]);
   if (!exists) {
     return { verified: false, registered: false, revoked: false, reason: "Certificate ID is not registered on Ethereum." };
