@@ -3,6 +3,8 @@ import { certificateVerificationUrl, newCertificateId, publicSiteOrigin } from "
 import { courseCodes } from "./_prices.js";
 import { redis, redisConfigured } from "./_redis.js";
 import { isAdmin, type Req, type Res } from "./_http.js";
+import { issueOnEthereum } from "./_blockchain.js";
+import type { CertificateRecord } from "./_certificate.js";
 
 // ADMIN ONLY. Call this when a learner has finished the course and you issue their certificate.
 // Only people who get a certificate ID here can post a review.
@@ -110,6 +112,17 @@ export default async function handler(req: Req, res: Res) {
     await redis("DEL", ownerKey);
     return res.status(503).json({ error: "Could not allocate a unique certificate ID. Please try again." });
   }
+  try {
+    const blockchain = await issueOnEthereum(record as unknown as CertificateRecord);
+    record = { ...record, blockchain };
+    await redis("SET", `cert:${certificateId}`, JSON.stringify(record));
+  } catch (error) {
+    await redis("DEL", `cert:${certificateId}`);
+    await redis("DEL", ownerKey);
+    console.error("Ethereum certificate issuance failed:", error);
+    return res.status(503).json({ error: "Certificate was not issued because Ethereum confirmation failed. Please check the Sepolia configuration and try again." });
+  }
+
   const verificationUrl = certificateVerificationUrl(origin, certificateId);
   await redis("SET", ownerKey, certificateId);
   await redis("LPUSH", "certs", certificateId);
