@@ -732,7 +732,7 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
         body: JSON.stringify({ courseCode: course.code, couponCode: code }),
       });
       const result = await response.json().catch(() => null);
-      if (!result) throw new Error("Coupon service is not reachable. Use the deployed site or run `vercel dev` so the /api routes work.");
+      if (!result) throw new Error("Coupon service is not reachable. Use the deployed site or run `vercel dev` so the /api routes are available.");
       if (!response.ok || !result.valid) throw new Error(result.error || "This coupon code is not valid");
       setCoupon({ code: result.code, discount: result.discount, label: result.label });
       setCouponInput("");
@@ -1283,7 +1283,7 @@ export default function App() {
       window.removeEventListener("scroll", updateScroll);
       observer.disconnect();
     };
-  }, []);
+  }, [route.view]);
   const choosePath = (code: string) => {
     setRecommendedCourse(code);
     window.setTimeout(() => document.querySelector(`[data-course="${code}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 180);
@@ -1347,6 +1347,27 @@ export default function App() {
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+  // Scroll to hash sections (such as #courses or #colloquium) when landing directly on home.
+  useEffect(() => {
+    if (route.view !== "home") return;
+    const rawHash = window.location.hash;
+    if (!rawHash || rawHash.startsWith("#/")) return;
+    const id = decodeURIComponent(rawHash.slice(1));
+    if (!id) return;
+    const scrollToTarget = () => {
+      const target = document.getElementById(id);
+      if (!target) return false;
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return true;
+    };
+    if (scrollToTarget()) return;
+    const t1 = window.setTimeout(scrollToTarget, 80);
+    const t2 = window.setTimeout(scrollToTarget, 300);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [route.view, catalogCourses.length]);
   const openCourse = (code: string) => {
     window.location.hash = `/course/${code}`;
   };
