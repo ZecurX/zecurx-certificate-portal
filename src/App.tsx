@@ -3,10 +3,8 @@ import { courseOverviews } from "./courseOverviews";
 import { courseSkills } from "./courseSkills";
 import AdminCertificatePortal from "./AdminCertificatePortal";
 import CertificatePortal from "./CertificatePortal";
-
 // Development-only template layout page; the condition is replaced at build time so it is left out of production bundles.
 const CertificatePreviewDev = import.meta.env.DEV ? lazy(() => import("./CertificatePreviewDev")) : null;
-
 type IconName =
   | "arrow"
   | "award"
@@ -25,7 +23,6 @@ type IconName =
   | "terminal"
   | "users"
   | "x";
-
 function Icon({ name, className = "" }: { name: IconName; className?: string }) {
   const paths: Record<IconName, React.ReactNode> = {
     arrow: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
@@ -46,14 +43,12 @@ function Icon({ name, className = "" }: { name: IconName; className?: string }) 
     users: <><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20" /><circle cx="10" cy="8" r="4" /><path d="M17 11a3 3 0 0 0 0-6M19 15.5a3 3 0 0 1 2 2.8V20" /></>,
     x: <><path d="m6 6 12 12M18 6 6 18" /></>,
   };
-
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths[name]}
     </svg>
   );
 }
-
 function Logo() {
   return (
     <a href="#" className="logo" aria-label="ZecurX Certifications and Academy home">
@@ -64,7 +59,6 @@ function Logo() {
     </a>
   );
 }
-
 function HeroVisual() {
   return (
     <div
@@ -102,14 +96,12 @@ function HeroVisual() {
     </div>
   );
 }
-
 const proofPoints = [
   { icon: "brain" as const, title: "AI security learning", text: "Study intelligent analysis of suspicious activity" },
   { icon: "terminal" as const, title: "Hands-on labs", text: "Practice attack and defense in guided scenarios" },
   { icon: "radar" as const, title: "Threat intelligence", text: "Interpret alerts, indicators, and security context" },
   { icon: "network" as const, title: "Interactive 3D labs", text: "Explore connected systems and attack paths" },
 ];
-
 const courses = [
   {
     code: "zxCPEH",
@@ -202,7 +194,6 @@ const courses = [
     tools: ["Wireshark", "Firewalls", "SIEM Basics", "Windows Event Logs", "EDR Tools"],
   },
 ];
-
 type AcademyCourseRecord = {
   id?: string;
   courseCode?: string;
@@ -213,11 +204,9 @@ type AcademyCourseRecord = {
   level?: string;
   duration?: string | number;
 };
-
 type Review = { name: string; role: string; rating: number; date: string; text: string };
 type ReviewStats = { count: number; average: number; distribution: number[] };
 const MAX_VISIBLE_REVIEWS = 10;
-
 const differentiators = [
   {
     icon: "terminal" as const,
@@ -264,7 +253,6 @@ const differentiators = [
     ],
   },
 ];
-
 const threatCities = [
   { name: "New York", country: "United States", lat: 40.7, lon: -74 },
   { name: "London", country: "United Kingdom", lat: 51.5, lon: -0.1 },
@@ -284,7 +272,6 @@ const threatCities = [
   { name: "Toronto", country: "Canada", lat: 43.7, lon: -79.4 },
   { name: "Johannesburg", country: "South Africa", lat: -26.2, lon: 28 },
 ];
-
 const threatTypes = [
   { type: "Ransomware", color: "#ff4d7d" },
   { type: "DDoS Attack", color: "#35d6ff" },
@@ -295,9 +282,7 @@ const threatTypes = [
   { type: "Credential Theft", color: "#4d8bff" },
   { type: "SQL Injection", color: "#3ddc97" },
 ];
-
 type ThreatEvent = { id: number; from: number; to: number; kind: number; born: number };
-
 function GlobalThreatMap() {
   const boardRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -305,7 +290,6 @@ function GlobalThreatMap() {
   const visibleRef = useRef(true);
   const [events, setEvents] = useState<ThreatEvent[]>([]);
   const [detected, setDetected] = useState(41257);
-
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let id = 0;
@@ -324,7 +308,6 @@ function GlobalThreatMap() {
     }, reduced ? 5000 : 1600);
     return () => window.clearInterval(interval);
   }, []);
-
   useEffect(() => {
     const board = boardRef.current;
     const canvas = canvasRef.current;
@@ -334,7 +317,6 @@ function GlobalThreatMap() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const visibility = new IntersectionObserver(([entry]) => { visibleRef.current = entry.isIntersecting; }, { threshold: 0.05 });
     visibility.observe(board);
-
     let width = 0;
     let height = 0;
     const resize = () => {
@@ -349,7 +331,6 @@ function GlobalThreatMap() {
     resize();
     const resizer = new ResizeObserver(resize);
     resizer.observe(canvas);
-
     const tilt = -0.35;
     const hexAlpha = (hex: string, alpha: number) => {
       const r = parseInt(hex.slice(1, 3), 16);
@@ -358,7 +339,6 @@ function GlobalThreatMap() {
       return `rgba(${r},${g},${b},${alpha})`;
     };
     let rotation = 0;
-
     const project = (lat: number, lon: number, radius: number) => {
       const phi = (lat * Math.PI) / 180;
       const lambda = ((lon + rotation) * Math.PI) / 180;
@@ -369,7 +349,6 @@ function GlobalThreatMap() {
       const z = yMid * Math.sin(tilt) + zTop * Math.cos(tilt);
       return { x: width / 2 + x * radius, y: height / 2 - y * radius, z };
     };
-
     const arcPoint = (from: (typeof threatCities)[number], to: (typeof threatCities)[number], t: number, radius: number) => {
       const lat = from.lat + (to.lat - from.lat) * t;
       let dLon = to.lon - from.lon;
@@ -378,12 +357,10 @@ function GlobalThreatMap() {
       const lon = from.lon + dLon * t;
       return project(lat, lon, radius * (1 + 0.3 * Math.sin(Math.PI * t)));
     };
-
     const draw = (time: number) => {
       context.clearRect(0, 0, width, height);
       if (width < 2 || height < 2) return;
       const radius = Math.min(width, height) / 2 - 28;
-
       const sphere = context.createRadialGradient(width / 2 - radius * 0.32, height / 2 - radius * 0.36, radius * 0.1, width / 2, height / 2, radius);
       sphere.addColorStop(0, "#1a3a66");
       sphere.addColorStop(0.62, "#0d2040");
@@ -395,7 +372,6 @@ function GlobalThreatMap() {
       context.lineWidth = 1;
       context.strokeStyle = "rgba(116,170,255,.42)";
       context.stroke();
-
       context.lineWidth = 0.7;
       for (let lon = 0; lon < 360; lon += 30) {
         context.beginPath();
@@ -423,7 +399,6 @@ function GlobalThreatMap() {
         context.strokeStyle = lat === 0 ? "rgba(116,170,255,.3)" : "rgba(96,146,255,.15)";
         context.stroke();
       }
-
       threatCities.forEach((city) => {
         const p = project(city.lat, city.lon, radius);
         if (p.z <= 0.02) return;
@@ -438,7 +413,6 @@ function GlobalThreatMap() {
         context.lineWidth = 1;
         context.stroke();
       });
-
       eventsRef.current.forEach((event) => {
         const age = (time - event.born) / 1000;
         const life = 2.8;
@@ -448,7 +422,6 @@ function GlobalThreatMap() {
         const color = threatTypes[event.kind].color;
         const progress = Math.min(1, age / 1.35);
         const fade = age < life - 0.7 ? 1 : Math.max(0, (life - age) / 0.7);
-
         context.beginPath();
         let drawing = false;
         for (let i = 0; i <= 46; i++) {
@@ -463,7 +436,6 @@ function GlobalThreatMap() {
         context.shadowBlur = 9;
         context.stroke();
         context.shadowBlur = 0;
-
         if (progress < 1) {
           const head = arcPoint(from, to, progress, radius);
           if (head.z > 0) {
@@ -477,14 +449,12 @@ function GlobalThreatMap() {
           }
         }
       });
-
       context.beginPath();
       context.arc(width / 2, height / 2, radius + 9, 0, Math.PI * 2);
       context.strokeStyle = "rgba(96,146,255,.1)";
       context.lineWidth = 1;
       context.stroke();
     };
-
     let raf = 0;
     let last = performance.now();
     const loop = (time: number) => {
@@ -501,7 +471,6 @@ function GlobalThreatMap() {
       resizer.disconnect();
     };
   }, []);
-
   return (
     <section className="threatmap-section reveal" aria-labelledby="threatmap-heading">
       <div className="threatmap-board" ref={boardRef}>
@@ -547,7 +516,6 @@ function GlobalThreatMap() {
     </section>
   );
 }
-
 const partners = [
   { name: "MSRIT", image: "/assets/partner-ramaiah.png", url: "https://www.msrit.edu/" },
   { name: "IIBS", image: "/assets/partner-iibs.png", url: "https://www.iibs.edu.in/" },
@@ -562,7 +530,6 @@ const partners = [
   { name: "MSRCASC", image: "/assets/partner-msrcasc.png", url: "https://www.msrcasc.edu.in/" },
   { name: "Dhanwantri", image: "/assets/partner-dhanwantari.png", url: "https://dhanwantarinursingcollege.com/" },
 ];
-
 function Stars({ value, size = 15 }: { value: number; size?: number }) {
   return (
     <span className="stars" style={{ fontSize: `${size}px` }} aria-label={`${value} out of 5 stars`} role="img">
@@ -574,7 +541,6 @@ function Stars({ value, size = 15 }: { value: number; size?: number }) {
     </span>
   );
 }
-
 function ReviewForm({ courseCode }: { courseCode: string }) {
   const [certificateId, setCertificateId] = useState("");
   const [email, setEmail] = useState("");
@@ -584,9 +550,7 @@ function ReviewForm({ courseCode }: { courseCode: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-
   const canSubmit = certificateId.trim().length > 6 && /^\S+@\S+\.\S+$/.test(email.trim()) && text.trim().length > 3 && !busy;
-
   const submit = async () => {
     setBusy(true);
     setError("");
@@ -606,7 +570,6 @@ function ReviewForm({ courseCode }: { courseCode: string }) {
       setBusy(false);
     }
   };
-
   if (done) {
     return (
       <div className="review-form review-done" role="status">
@@ -615,7 +578,6 @@ function ReviewForm({ courseCode }: { courseCode: string }) {
       </div>
     );
   }
-
   return (
     <form
       className="review-form"
@@ -664,13 +626,11 @@ function ReviewForm({ courseCode }: { courseCode: string }) {
     </form>
   );
 }
-
 declare global {
   interface Window {
     Razorpay?: new (options: Record<string, unknown>) => { open: () => void; on: (event: string, cb: (response: any) => void) => void };
   }
 }
-
 function loadRazorpay(): Promise<boolean> {
   if (window.Razorpay) return Promise.resolve(true);
   return new Promise((resolve) => {
@@ -681,16 +641,11 @@ function loadRazorpay(): Promise<boolean> {
     document.body.appendChild(script);
   });
 }
-
 const POLICY_VERSION = "2026-11-14";
-
 const parseINR = (value?: string) => (value ? Number(value.replace(/[^\d]/g, "")) : 0);
 const formatINR = (value: number) => `₹${value.toLocaleString("en-IN")}`;
-
 type Route = { view: "home" | "course" | "checkout" | "refund" | "portal" | "certificate-admin" | "certificate-preview"; code: string | null; certificateId?: string | null; portalView?: "verify" | "access" };
-
 // The payment form now lives at the bottom of each course page. #/checkout/<code> still works and opens that section.
-
 function parseRoute(): Route {
   const hash = window.location.hash;
   if (hash === "#/refund-policy") return { view: "refund", code: null };
@@ -706,7 +661,6 @@ function parseRoute(): Route {
   }
   return { view: "home", code: null };
 }
-
 function EnrollCard({ course }: { course: (typeof courses)[number] }) {
   const payable = typeof course.amount === "number";
   return (
@@ -747,9 +701,7 @@ function EnrollCard({ course }: { course: (typeof courses)[number] }) {
     </section>
   );
 }
-
 type Receipt = { paymentId: string; orderId: string; amount: number; email: string };
-
 function PaymentSection({ course }: { course: (typeof courses)[number] }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -762,14 +714,12 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
   const [coupon, setCoupon] = useState<{ code: string; discount: number; label: string } | null>(null);
   const [couponStatus, setCouponStatus] = useState<"idle" | "checking">("idle");
   const [couponError, setCouponError] = useState("");
-
   const listPrice = typeof course.amount === "number" ? course.amount : 0;
   const couponDiscount = coupon?.discount ?? 0;
   const amount = listPrice - couponDiscount;
   const original = parseINR(course.originalPrice);
   const saving = original > listPrice ? original - listPrice : 0;
   const savingPercent = saving ? Math.round((saving / original) * 100) : 0;
-
   const applyCouponCode = async () => {
     const code = couponInput.trim();
     if (!code || couponStatus === "checking") return;
@@ -793,16 +743,13 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
       setCouponStatus("idle");
     }
   };
-
   const removeCoupon = () => {
     setCoupon(null);
     setCouponError("");
   };
-
   const digits = phone.replace(/\D/g, "").slice(-10);
   const emailOk = /^\S+@\S+\.\S+$/.test(email.trim());
   const canPay = name.trim().length > 1 && emailOk && digits.length === 10 && accepted;
-
   const pay = async () => {
     if (!canPay || status === "loading") return;
     setStatus("loading");
@@ -865,7 +812,6 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
       setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
     }
   };
-
   if (status === "paid" && receipt) {
     return (
       <section className="detail-section payment-section" id="payment">
@@ -887,7 +833,6 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
       </section>
     );
   }
-
   return (
     <section className="detail-section payment-section" id="payment" aria-labelledby="payment-heading">
       <span className="section-kicker">Enrollment &amp; payment</span>
@@ -981,7 +926,6 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
     </section>
   );
 }
-
 function RefundPolicyPage() {
   const sections = [
     { title: "1. No refunds", body: "All payments made for ZecurX certification courses, training programs and related services are final and non-refundable. Once a payment is completed and your enrollment is confirmed, we do not offer refunds, partial refunds, credits or transfers to another course or person." },
@@ -1011,7 +955,6 @@ function RefundPolicyPage() {
     </article>
   );
 }
-
 function DetailNav() {
   const items = [
     { id: "ov-overview", label: "Overview" },
@@ -1033,7 +976,6 @@ function DetailNav() {
     </nav>
   );
 }
-
 function CourseOverviewSections({ course }: { course: (typeof courses)[number] }) {
   const overview = courseOverviews[course.code];
   if (!overview) return null;
@@ -1118,7 +1060,6 @@ function CourseOverviewSections({ course }: { course: (typeof courses)[number] }
     </>
   );
 }
-
 function CourseFaq({ course }: { course: (typeof courses)[number] }) {
   const payable = typeof course.amount === "number";
   const faqs = [
@@ -1151,7 +1092,6 @@ function CourseFaq({ course }: { course: (typeof courses)[number] }) {
     </section>
   );
 }
-
 function CourseDetail({
   course,
   reviews,
@@ -1271,7 +1211,6 @@ function CourseDetail({
     </article>
   );
 }
-
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [academyOpen, setAcademyOpen] = useState(false);
@@ -1287,7 +1226,6 @@ export default function App() {
   const [catalogCourses, setCatalogCourses] = useState(courses);
   const [reviewsByCourse, setReviewsByCourse] = useState<Record<string, Review[]>>({});
   const [statsByCourse, setStatsByCourse] = useState<Record<string, ReviewStats>>({});
-
   useEffect(() => {
     if (!academyOpen && !certificateMenuOpen) return;
     const closeOnOutsideClick = (event: PointerEvent) => {
@@ -1315,7 +1253,6 @@ export default function App() {
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [academyOpen, certificateMenuOpen]);
-
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const updateScroll = () => {
@@ -1346,15 +1283,12 @@ export default function App() {
       window.removeEventListener("scroll", updateScroll);
       observer.disconnect();
     };
-  }, [route.view]);
-
+  }, []);
   const choosePath = (code: string) => {
     setRecommendedCourse(code);
     window.setTimeout(() => document.querySelector(`[data-course="${code}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 180);
   };
-
   const routeCourse = catalogCourses.find((course) => course.code === route.code);
-
   // The database supplies catalogue copy only. Prices and checkout remain in the existing
   // payment implementation and are deliberately not overwritten by this endpoint.
   useEffect(() => {
@@ -1383,7 +1317,6 @@ export default function App() {
       .catch(() => undefined);
     return () => { active = false; };
   }, []);
-
   // Verified reviews come from the backend (only certificate holders can post).
   useEffect(() => {
     fetch("/api/reviews")
@@ -1394,7 +1327,6 @@ export default function App() {
       })
       .catch(() => undefined);
   }, []);
-
   // Every page has its own URL (#/course/<code>, #/checkout/<code>, #/refund-policy). Back/forward works.
   useEffect(() => {
     const onHashChange = () => {
@@ -1415,39 +1347,12 @@ export default function App() {
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
-
-  // Scroll to hash sections (such as #courses or #colloquium) when landing directly on home.
-  useEffect(() => {
-    if (route.view !== "home") return;
-    const rawHash = window.location.hash;
-    if (!rawHash || rawHash.startsWith("#/")) return;
-    const id = decodeURIComponent(rawHash.slice(1));
-    if (!id) return;
-
-    const scrollToTarget = () => {
-      const target = document.getElementById(id);
-      if (!target) return false;
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-      return true;
-    };
-
-    if (scrollToTarget()) return;
-    const t1 = window.setTimeout(scrollToTarget, 80);
-    const t2 = window.setTimeout(scrollToTarget, 300);
-    return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-    };
-  }, [route.view, catalogCourses.length]);
-
   const openCourse = (code: string) => {
     window.location.hash = `/course/${code}`;
   };
-
   const closeCourse = () => {
     window.location.hash = "courses";
   };
-
   return (
     <div className="site-shell">
       <div className="scroll-progress" />
@@ -1597,43 +1502,6 @@ export default function App() {
             ))}
           </div>
         </section>
-        <section className="trainer-section" aria-labelledby="trainer-heading">
-          <div className="trainer-intro reveal">
-            <span className="section-kicker">Learn from experience</span>
-            <h2 id="trainer-heading">Meet your trainer.</h2>
-            <p>Expert guidance, practical methodology, and the perspective needed to think like a security professional.</p>
-          </div>
-          <article className="trainer-card reveal">
-            <div className="trainer-circuit circuit-one" />
-            <div className="trainer-circuit circuit-two" />
-            <div className="trainer-photo-wrap">
-              <img
-                src="/assets/trainer-profile.png"
-                alt="Harsh Priyam, ZecurX Certifications and Academy cybersecurity trainer"
-                className="trainer-photo"
-              />
-              <span className="trainer-verified"><Icon name="shield" /> Verified trainer</span>
-            </div>
-            <div className="trainer-details">
-              <div className="trainer-label"><span /> ZecurX Certifications and Academy Faculty</div>
-              <h3>Harsh Priyam</h3>
-              <p className="trainer-designation">Certified Ethical Hacker &amp; Certified Penetration Tester</p>
-              <div className="trainer-rule" />
-              <p className="trainer-summary">
-                Learn cybersecurity through a practitioner-led approach focused on ethical methodology,
-                real attack scenarios, and the disciplined thinking required to protect modern systems.
-              </p>
-              <div className="trainer-expertise" aria-label="Training expertise">
-                <span><Icon name="terminal" /> Ethical Hacking</span>
-                <span><Icon name="shield" /> Penetration Testing</span>
-                <span><Icon name="code" /> Live Lab Mentorship</span>
-              </div>
-              <blockquote>
-                “The strongest security professionals don’t just know the tools—they understand how an attacker thinks.”
-              </blockquote>
-            </div>
-          </article>
-        </section>
         <section className="pathfinder reveal" id="pathfinder">
           <div>
             <span className="section-kicker">Not sure where to start?</span>
@@ -1723,6 +1591,43 @@ export default function App() {
               </div>
             ))}
           </div>
+        </section>
+        <section className="trainer-section" aria-labelledby="trainer-heading">
+          <div className="trainer-intro reveal">
+            <span className="section-kicker">Learn from experience</span>
+            <h2 id="trainer-heading">Meet your trainer.</h2>
+            <p>Expert guidance, practical methodology, and the perspective needed to think like a security professional.</p>
+          </div>
+          <article className="trainer-card reveal">
+            <div className="trainer-circuit circuit-one" />
+            <div className="trainer-circuit circuit-two" />
+            <div className="trainer-photo-wrap">
+              <img
+                src="/assets/trainer_new.jpeg"
+                alt="Harsh Priyam, ZecurX Certifications and Academy cybersecurity trainer"
+                className="trainer-photo"
+              />
+              <span className="trainer-verified"><Icon name="shield" /> Verified trainer</span>
+            </div>
+            <div className="trainer-details">
+              <div className="trainer-label"><span /> ZecurX Certifications and Academy Faculty</div>
+              <h3>Harsh Priyam</h3>
+              <p className="trainer-designation">Certified Ethical Hacker &amp; Certified Penetration Tester</p>
+              <div className="trainer-rule" />
+              <p className="trainer-summary">
+                Learn cybersecurity through a practitioner-led approach focused on ethical methodology,
+                real attack scenarios, and the disciplined thinking required to protect modern systems.
+              </p>
+              <div className="trainer-expertise" aria-label="Training expertise">
+                <span><Icon name="terminal" /> Ethical Hacking</span>
+                <span><Icon name="shield" /> Penetration Testing</span>
+                <span><Icon name="code" /> Live Lab Mentorship</span>
+              </div>
+              <blockquote>
+                “The strongest security professionals don’t just know the tools—they understand how an attacker thinks.”
+              </blockquote>
+            </div>
+          </article>
         </section>
         <section className="apart-section" id="colloquium">
           <div className="section-heading reveal">
