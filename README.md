@@ -37,7 +37,7 @@ corepack enable
 corepack prepare pnpm@10.34.3 --activate
 
 # Install the exact dependency versions from pnpm-lock.yaml.
-pnpm install --frozen-lockfile
+pnpm install --no-frozen-lockfile
 
 # Start the local Vite development server.
 pnpm dev
@@ -270,3 +270,8 @@ New reviews are held until you approve them from an email, sent through Resend.
 The email contains **Review & approve** and **Reject** buttons. You do not add those links yourself: the server creates them for every review.
 
 The `/api` routes only exist on Vercel. `pnpm dev` (plain Vite) cannot run them, so test reviews, coupons, payments, certificate verification, and wallet OTP with `vercel dev` or on a deployed preview.
+
+
+## Ethereum blockchain certificate verification
+
+The certificate portal now includes a Sepolia-first Ethereum registry. See [`blockchain/README.md`](blockchain/README.md) for the contract deployment steps, server environment variables, API behavior, and production checklist. The registry stores certificate fingerprints and status only; learner personal data and original certificate files remain off-chain. Ethereum integration requires the server-side Sepolia RPC, deployed contract address, and dedicated issuer wallet to be configured before issuance, revocation, and verification can complete.
