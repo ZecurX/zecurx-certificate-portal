@@ -35,6 +35,10 @@ export type CertificateRecord = {
   revokedAt?: string;
   revocationReason?: string;
   history?: CertificateHistoryEntry[];
+  blockchain?: {
+    network: "sepolia"; chainId: number; contractAddress: string; transactionHash: string;
+    blockNumber: number; certificateIdHash: string; certificateHash: string;
+  };
 };
 
 export type PublicCertificate = {
@@ -53,6 +57,7 @@ export type PublicCertificate = {
   expiresAt: string | null;
   verificationUrl: string;
   skills: string[];
+  blockchain?: { network: "sepolia"; chainId: number; contractAddress: string; transactionHash: string; blockNumber: number };
 };
 
 type CertificateRequest = {
@@ -148,5 +153,6 @@ export function toPublicCertificate(record: CertificateRecord, origin: string): 
     expiresAt: record.expiresAt ?? null,
     verificationUrl: record.verificationUrl ?? certificateVerificationUrl(origin, record.certificateId),
     skills,
+    ...(record.blockchain ? { blockchain: { network: record.blockchain.network, chainId: record.blockchain.chainId, contractAddress: record.blockchain.contractAddress, transactionHash: record.blockchain.transactionHash, blockNumber: record.blockchain.blockNumber } } : {}),
   };
 }
