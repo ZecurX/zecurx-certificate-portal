@@ -810,7 +810,6 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
     try {
       const loaded = await loadRazorpay();
       if (!loaded || !window.Razorpay) throw new Error("Could not load the payment window. Check your connection and try again.");
-
       const orderResponse = await fetch("/api/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -826,7 +825,6 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
       });
       const order = await orderResponse.json();
       if (!orderResponse.ok) throw new Error(order.error || "Could not start payment.");
-
       const checkout = new window.Razorpay({
         key: order.keyId,
         order_id: order.orderId,
@@ -893,18 +891,15 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
   return (
     <section className="detail-section payment-section" id="payment" aria-labelledby="payment-heading">
       <span className="section-kicker">Enrollment &amp; payment</span>
-
       <ol className="checkout-steps" aria-label="Checkout progress">
         <li className="done"><span><Icon name="check" /></span> Course</li>
         <li className="active"><span>2</span> Details &amp; payment</li>
         <li><span>3</span> Confirmation</li>
       </ol>
-
       <div className="checkout-grid">
         <section className="checkout-main">
           <h2 id="payment-heading">Complete your enrollment</h2>
           <p className="checkout-sub">Enter your details. We use them only for your enrollment and payment receipt.</p>
-
           <div className="checkout-fields">
             <label>
               <span>Full name</span>
@@ -919,7 +914,6 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
               <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="10-digit number" />
             </label>
           </div>
-
           <div className="coupon-box">
             <span>Have a coupon?</span>
             {coupon ? (
@@ -946,7 +940,6 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
             )}
             {couponError && <p className="checkout-note checkout-error" role="alert">{couponError}</p>}
           </div>
-
           <div className="policy-box">
             <div className="policy-box-head"><Icon name="shield" /> No Refund Policy</div>
             <p>Course fees are non-refundable once payment is completed. Please be sure of your choice before paying.</p>
@@ -957,15 +950,12 @@ function PaymentSection({ course }: { course: (typeof courses)[number] }) {
               </span>
             </label>
           </div>
-
           {status === "error" && <p className="checkout-note checkout-error" role="alert">{message}</p>}
-
           <button className="button button-primary pay-button" type="button" onClick={pay} disabled={!canPay || status === "loading"}>
             {status === "loading" ? "Opening secure payment…" : `Pay ${formatINR(amount)} securely`} <Icon name="arrow" />
           </button>
           <p className="secure-note"><Icon name="shield" /> Payments are processed by Razorpay. UPI, cards, netbanking and wallets accepted. ZecurX never sees your card details.</p>
         </section>
-
         <aside className="order-summary" aria-label="Order summary">
           <span className="section-kicker">Order summary</span>
           <div className="order-course">
@@ -1000,7 +990,6 @@ function RefundPolicyPage() {
     { title: "4. Failed, duplicate or incorrect charges", body: "If money is debited from your account but you do not receive an enrollment confirmation, or if you are charged more than once for the same course, contact us with your Payment ID. Verified duplicate or failed transactions are reversed to the original payment method. Banks and payment providers typically take 5 to 7 working days to show the reversal." },
     { title: "5. Contact us", body: "For payment issues or questions about this policy, please reach out through the ZecurX website and include your name, email and Payment ID." },
   ];
-
   return (
     <article className="course-detail policy-page">
       <a className="detail-back" href="#courses"><Icon name="arrow" /> Back to courses</a>
@@ -1056,9 +1045,7 @@ function CourseOverviewSections({ course }: { course: (typeof courses)[number] }
         <div><Icon name="award" /><b>{course.skills.length} skills</b><small>You will build</small></div>
         <div><Icon name="terminal" /><b>{course.tools.length} tools</b><small>You will use</small></div>
       </div>
-
       <DetailNav />
-
       <section className="detail-section" id="ov-overview">
         <span className="section-kicker">Course overview</span>
         <h2 className="overview-tagline">{overview.tagline}</h2>
@@ -1074,7 +1061,6 @@ function CourseOverviewSections({ course }: { course: (typeof courses)[number] }
           ))}
         </div>
       </section>
-
       <section className="detail-section" id="ov-curriculum">
         <span className="section-kicker">Course content</span>
         <h2 className="overview-sub-main">What you'll learn</h2>
@@ -1094,7 +1080,6 @@ function CourseOverviewSections({ course }: { course: (typeof courses)[number] }
           ))}
         </div>
       </section>
-
       <section className="detail-section" id="ov-included">
         <span className="section-kicker">What's included</span>
         <h2 className="overview-sub-main">Everything in this program</h2>
@@ -1107,7 +1092,6 @@ function CourseOverviewSections({ course }: { course: (typeof courses)[number] }
           <li><Icon name="briefcase" /> Career-focused outcomes and role guidance</li>
         </ul>
       </section>
-
       <section className="detail-section" id="ov-outcomes">
         <span className="section-kicker">Learning outcomes</span>
         <h2 className="overview-sub-main">By the end of this course you will be able to</h2>
@@ -1115,7 +1099,6 @@ function CourseOverviewSections({ course }: { course: (typeof courses)[number] }
           {overview.outcomes.map((item) => <li key={item}><Icon name="check" /> {item}</li>)}
         </ul>
       </section>
-
       <section className="detail-section" id="ov-careers">
         <div className="detail-columns three">
           <div>
@@ -1187,7 +1170,6 @@ function CourseDetail({
     const timer = window.setTimeout(() => document.getElementById("payment")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
     return () => window.clearTimeout(timer);
   }, [focusPayment, course.code]);
-
   const visibleReviews = reviews.slice(0, MAX_VISIBLE_REVIEWS);
   const totalReviews = stats?.count ?? visibleReviews.length;
   const average = stats?.average ?? (visibleReviews.length ? visibleReviews.reduce((sum, review) => sum + review.rating, 0) / visibleReviews.length : 0);
@@ -1195,13 +1177,11 @@ function CourseDetail({
     stars,
     count: stats?.distribution[index] ?? visibleReviews.filter((review) => review.rating === stars).length,
   }));
-
   return (
     <article className="course-detail">
       <button className="detail-back" type="button" onClick={onBack}>
         <Icon name="arrow" /> Back to Courses
       </button>
-
       <header className="detail-hero">
         <img className="detail-logo" src={course.logo} alt={`${course.code} certification logo`} />
         <div>
@@ -1225,9 +1205,7 @@ function CourseDetail({
           </div>
         </div>
       </header>
-
       <CourseOverviewSections course={course} />
-
       <section className="detail-section" id="ov-skills">
         <div className="detail-columns">
           <div>
@@ -1244,9 +1222,7 @@ function CourseDetail({
           </div>
         </div>
       </section>
-
       <CourseFaq course={course} />
-
       <section className="detail-section" id="ov-reviews" aria-labelledby="reviews-heading">
         <h2 id="reviews-heading" className="reviews-heading">Ratings &amp; comments</h2>
         <div className="rating-layout">
@@ -1264,7 +1240,6 @@ function CourseDetail({
               ))}
             </div>
           </aside>
-
           <div className="review-thread">
             <ReviewForm courseCode={course.code} />
             {visibleReviews.length === 0 && <p className="review-empty">No reviews yet. Reviews appear here once certified learners share their experience and ZecurX approves them.</p>}
@@ -1287,9 +1262,7 @@ function CourseDetail({
           </div>
         </div>
       </section>
-
       {typeof course.amount === "number" ? <PaymentSection course={course} key={course.code} /> : <EnrollCard course={course} />}
-
       <div className="detail-footer-nav">
         <button className="detail-back" type="button" onClick={onBack}>
           <Icon name="arrow" /> Back to Courses
@@ -1373,7 +1346,7 @@ export default function App() {
       window.removeEventListener("scroll", updateScroll);
       observer.disconnect();
     };
-  }, []);
+  }, [route.view]);
 
   const choosePath = (code: string) => {
     setRecommendedCourse(code);
@@ -1442,6 +1415,30 @@ export default function App() {
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+
+  // Scroll to hash sections (such as #courses or #colloquium) when landing directly on home.
+  useEffect(() => {
+    if (route.view !== "home") return;
+    const rawHash = window.location.hash;
+    if (!rawHash || rawHash.startsWith("#/")) return;
+    const id = decodeURIComponent(rawHash.slice(1));
+    if (!id) return;
+
+    const scrollToTarget = () => {
+      const target = document.getElementById(id);
+      if (!target) return false;
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return true;
+    };
+
+    if (scrollToTarget()) return;
+    const t1 = window.setTimeout(scrollToTarget, 80);
+    const t2 = window.setTimeout(scrollToTarget, 300);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [route.view, catalogCourses.length]);
 
   const openCourse = (code: string) => {
     window.location.hash = `/course/${code}`;
@@ -1548,7 +1545,6 @@ export default function App() {
           <a className="nav-cta" href="#pathfinder">Find your course <Icon name="arrow" /></a>
         </nav>
       </header>
-
       {route.view === "certificate-preview" && CertificatePreviewDev ? (
         <Suspense fallback={null}><CertificatePreviewDev course={route.code} /></Suspense>
       ) : route.view === "portal" ? (
@@ -1592,7 +1588,6 @@ export default function App() {
             </div>
             <div className="hero-visual visual-enter"><HeroVisual /></div>
           </div>
-
           <div className="proof-grid" id="why">
             {proofPoints.map((item, index) => (
               <article className="proof-item reveal" key={item.title} style={{ transitionDelay: `${index * 80}ms` }}>
@@ -1602,7 +1597,6 @@ export default function App() {
             ))}
           </div>
         </section>
-
         <section className="trainer-section" aria-labelledby="trainer-heading">
           <div className="trainer-intro reveal">
             <span className="section-kicker">Learn from experience</span>
@@ -1640,7 +1634,6 @@ export default function App() {
             </div>
           </article>
         </section>
-
         <section className="pathfinder reveal" id="pathfinder">
           <div>
             <span className="section-kicker">Not sure where to start?</span>
@@ -1652,10 +1645,7 @@ export default function App() {
             <button className={recommendedCourse === "zxGAIP" ? "selected-path" : ""} onClick={() => choosePath("zxGAIP")}><span>03</span><b>I’m exploring AI security</b><small>Work at the new frontier</small><Icon name="arrow" /></button>
           </div>
         </section>
-
         <GlobalThreatMap />
-
-
         <section className="courses-section" id="courses">
           <div className="section-heading reveal">
             <div>
@@ -1734,7 +1724,6 @@ export default function App() {
             ))}
           </div>
         </section>
-
         <section className="apart-section" id="colloquium">
           <div className="section-heading reveal">
             <div>
@@ -1782,7 +1771,6 @@ export default function App() {
             </aside>
           </div>
         </section>
-
         <section className="team-cta reveal">
           <div className="team-pattern" />
           <span className="section-kicker">ZecurX for teams</span>
@@ -1793,7 +1781,6 @@ export default function App() {
             <a className="button button-secondary" href="https://www.zecurx.com/contact" target="_blank" rel="noreferrer">Talk to our certifications team</a>
           </div>
         </section>
-
         <section className="partners-section">
           <div className="partners-title reveal">
             <span>Trusted by</span> partners who invest in future-ready talent
@@ -1820,7 +1807,6 @@ export default function App() {
         )}
       </main>
       )}
-
       <footer id="resources">
         <Logo />
         <p>Practical education for the people protecting what matters.</p>
