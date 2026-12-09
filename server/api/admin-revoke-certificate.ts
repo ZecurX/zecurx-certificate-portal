@@ -1,6 +1,7 @@
 import { findCertificate } from "./_certificate.js";
 import { isAdmin, type Req, type Res } from "./_http.js";
 import { redis, redisConfigured } from "./_redis.js";
+import { revokeOnEthereum } from "./_blockchain.js";
 
 const certificateIdPattern = /^[A-Z0-9][A-Z0-9-]{0,99}$/;
 
@@ -28,13 +29,21 @@ export default async function handler(req: Req, res: Res) {
     return res.status(409).json({ error: "Certificate is already revoked" });
   }
 
+  let blockchainRevocation: { transactionHash: string; blockNumber: number; certificateIdHash: string };
+  try {
+    blockchainRevocation = await revokeOnEthereum(certificateId);
+  } catch (error) {
+    console.error("Ethereum certificate revocation failed:", error);
+    return res.status(503).json({ error: "Certificate was not revoked because Ethereum confirmation failed." });
+  }
+
   const revokedAt = new Date().toISOString();
   const reason = typeof requestedReason === "string" && requestedReason.trim() ? requestedReason.trim() : undefined;
   const history = [...(record.history ?? []), { action: "revoked" as const, at: revokedAt, actor: "admin-api-key", ...(reason ? { reason } : {}) }];
-  const updated = { ...record, status: "revoked", revoked: true, revokedAt, ...(reason ? { revocationReason: reason } : {}), history };
+  const updated = { ...record, status: "revoked", revoked: true, revokedAt, blockchainRevocation, ...(reason ? { revocationReason: reason } : {}), history };
 
   await redis("SET", `cert:${certificateId}`, JSON.stringify(updated));
   await redis("LPUSH", "cert:audit", JSON.stringify({ certificateId, action: "revoked", at: revokedAt, actor: "admin-api-key", ...(reason ? { reason } : {}) }));
 
-  return res.status(200).json({ certificateId, status: "revoked", revokedAt });
+  return res.status(200).json({ certificateId, status: "revoked", revokedAt, blockchain: blockchainRevocation });
 }

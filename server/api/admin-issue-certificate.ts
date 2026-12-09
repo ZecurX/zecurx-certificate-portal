@@ -3,6 +3,8 @@ import { certificateVerificationUrl, newCertificateId, publicSiteOrigin } from "
 import { courseCodes } from "./_prices.js";
 import { redis, redisConfigured } from "./_redis.js";
 import { isAdmin, type Req, type Res } from "./_http.js";
+import { issueOnEthereum } from "./_blockchain.js";
+import type { CertificateRecord } from "./_certificate.js";
 
 // ADMIN ONLY. Call this when a learner has finished the course and you issue their certificate.
 // Only people who get a certificate ID here can post a review.
@@ -110,11 +112,30 @@ export default async function handler(req: Req, res: Res) {
     await redis("DEL", ownerKey);
     return res.status(503).json({ error: "Could not allocate a unique certificate ID. Please try again." });
   }
+  let blockchain;
+  try {
+    blockchain = await issueOnEthereum(record as unknown as CertificateRecord);
+  } catch (error) {
+    await redis("DEL", `cert:${certificateId}`);
+    await redis("DEL", ownerKey);
+    console.error("Ethereum certificate issuance failed:", error);
+    return res.status(503).json({ error: "Certificate was not issued because Ethereum confirmation failed. Please check the Sepolia configuration and try again." });
+  }
+
+  record = { ...record, blockchain };
+  try {
+    await redis("SET", `cert:${certificateId}`, JSON.stringify(record));
+  } catch (error) {
+    // Keep the reserved record/owner so the successful on-chain issue is not accidentally retried.
+    console.error("Certificate storage update failed after Ethereum confirmation:", error);
+    return res.status(503).json({ error: "Ethereum confirmed the certificate, but storage did not finish updating. Contact the administrator before retrying." });
+  }
+
   const verificationUrl = certificateVerificationUrl(origin, certificateId);
   await redis("SET", ownerKey, certificateId);
   await redis("LPUSH", "certs", certificateId);
   await redis("LPUSH", "cert:audit", JSON.stringify({ certificateId, action: "issued", at: issuedAt, actor: "admin-api-key" }));
 
   // TODO: email the certificate ID to the learner together with their certificate.
-  return res.status(200).json({ certificateId, verificationUrl, skills, expiresAt });
+  return res.status(200).json({ certificateId, verificationUrl, skills, expiresAt, blockchain });
 }
