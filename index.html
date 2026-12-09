@@ -13,5 +13,47 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <!-- figma:body-end -->
+
+    <script>
+      (function () {
+        // hash -> how to find the section
+        var targets = {
+          "#courses": { id: "courses", heading: /courses/i },
+          "#colloquium": {
+            id: "why-zecurx",
+            heading: /sets us apart|why zecurx/i,
+          },
+        };
+
+        function findTarget(t) {
+          var byId = document.getElementById(t.id);
+          if (byId) return byId;
+          var heads = document.querySelectorAll("h1, h2, h3");
+          for (var i = 0; i < heads.length; i++) {
+            if (t.heading.test(heads[i].textContent)) return heads[i];
+          }
+          return null;
+        }
+
+        function scrollToHash() {
+          var t = targets[window.location.hash];
+          if (!t) return;
+          var tries = 0;
+          var timer = setInterval(function () {
+            var el = findTarget(t);
+            tries++;
+            if (el) {
+              clearInterval(timer);
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+            } else if (tries > 40) {
+              clearInterval(timer); // give up after ~10 seconds
+            }
+          }, 250);
+        }
+
+        window.addEventListener("load", scrollToHash);
+        window.addEventListener("hashchange", scrollToHash);
+      })();
+    </script>
   </body>
 </html>
