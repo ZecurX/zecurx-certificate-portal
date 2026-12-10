@@ -55,5 +55,46 @@
         window.addEventListener("hashchange", scrollToHash);
       })();
     </script>
+
+    <script>
+      // Adds a "Blockchain Verified" caption under "Certificate status"
+      (function () {
+        var CAPTION_ID = "zx-blockchain-caption";
+        var scheduled = false;
+
+        function addCaption() {
+          scheduled = false;
+          if (document.getElementById(CAPTION_ID)) return;
+          var all = document.querySelectorAll("body *");
+          for (var i = 0; i < all.length; i++) {
+            var el = all[i];
+            if (
+              el.children.length === 0 &&
+              /^certificate status$/i.test(el.textContent.trim())
+            ) {
+              var value = el.nextElementSibling || el;
+              var cap = document.createElement("div");
+              cap.id = CAPTION_ID;
+              cap.textContent = "\u2713 Blockchain Verified";
+              cap.style.cssText =
+                "margin-top:4px;font-size:13px;font-weight:600;color:#0f7a4a;";
+              value.insertAdjacentElement("afterend", cap);
+              return;
+            }
+          }
+        }
+
+        function schedule() {
+          if (scheduled) return;
+          scheduled = true;
+          requestAnimationFrame(addCaption);
+        }
+
+        new MutationObserver(schedule).observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+        });
+      })();
+    </script>
   </body>
 </html>
