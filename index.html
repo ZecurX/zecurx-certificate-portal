@@ -96,5 +96,48 @@
         });
       })();
     </script>
+
+    <script>
+      // Deep link: ?section=reviews#/course/<id> scrolls to "Ratings & comments"
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get("section") !== "reviews") return;
+        if (window.location.hash.indexOf("#/course/") !== 0) return;
+
+        function findReviews() {
+          var byId =
+            document.getElementById("reviews") ||
+            document.getElementById("course-reviews");
+          if (byId) return byId;
+          var heads = document.querySelectorAll("h1, h2, h3");
+          for (var i = 0; i < heads.length; i++) {
+            if (/ratings\s*(&|and)\s*comments/i.test(heads[i].textContent)) {
+              return heads[i];
+            }
+          }
+          return null;
+        }
+
+        window.addEventListener("load", function () {
+          var tries = 0;
+          var timer = setInterval(function () {
+            var el = findReviews();
+            tries++;
+            if (el) {
+              clearInterval(timer);
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+              // remove the marker so later navigation doesn't jump again
+              history.replaceState(
+                null,
+                "",
+                window.location.pathname + window.location.hash
+              );
+            } else if (tries > 60) {
+              clearInterval(timer); // give up after ~15 seconds
+            }
+          }, 250);
+        });
+      })();
+    </script>
   </body>
 </html>
